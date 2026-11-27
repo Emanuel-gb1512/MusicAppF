@@ -278,6 +278,6 @@ class PlaybackQueue {
         .toList()
       ..shuffle(_random);
 
-    _shuffleOrder = [if (current != null) current, ...others];
+    _shuffleOrder = [?current, ...others];
   }
 }

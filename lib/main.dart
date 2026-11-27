@@ -1,11 +1,43 @@
+import 'package:audio_service/audio_service.dart';
+import 'package:audio_session/audio_session.dart';
 import 'package:flutter/material.dart';
 
-void main() => runApp(const TonyxApp());
+import 'features/player/data/manual_url_resolver.dart';
+import 'features/player/data/tonyx_audio_handler.dart';
+import 'features/player/presentation/audio_test_screen.dart';
 
-/// Raíz de la aplicación. Por ahora es solo una pantalla negra (AMOLED) con el nombre;
-/// el tema y la navegación reales llegan en la Fase 8.
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  try {
+    // Le dice al sistema que esta app reproduce música (gestiona llamadas, auriculares, etc.).
+    final session = await AudioSession.instance;
+    await session.configure(const AudioSessionConfiguration.music());
+
+    // Registra el motor de audio: aquí se activa el segundo plano y la notificación.
+    final handler = await AudioService.init(
+      builder: () => TonyxAudioHandler(resolver: const ManualUrlResolver()),
+      config: const AudioServiceConfig(
+        androidNotificationChannelId: 'com.tonyx.music_app.channel.audio',
+        androidNotificationChannelName: 'Reproducción de TONYX',
+        androidNotificationOngoing: true,
+      ),
+    );
+
+    runApp(TonyxApp(home: AudioTestScreen(handler: handler)));
+  } catch (error, stackTrace) {
+    // En plataformas sin soporte de audio todavía (Windows de escritorio), la app abre igualmente.
+    debugPrint('No se pudo iniciar el motor de audio: $error\n$stackTrace');
+    runApp(const TonyxApp());
+  }
+}
+
+/// Raíz de la aplicación. El tema y la navegación reales llegan en la Fase 8.
 class TonyxApp extends StatelessWidget {
-  const TonyxApp({super.key});
+  const TonyxApp({super.key, this.home});
+
+  /// Pantalla inicial. Sin ella, se muestra solo el nombre de la app.
+  final Widget? home;
 
   @override
   Widget build(BuildContext context) {
@@ -20,18 +52,19 @@ class TonyxApp extends StatelessWidget {
           brightness: Brightness.dark,
         ).copyWith(surface: Colors.black),
       ),
-      home: const Scaffold(
-        body: Center(
-          child: Text(
-            'TONYX',
-            style: TextStyle(
-              fontSize: 40,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 8,
+      home: home ??
+          const Scaffold(
+            body: Center(
+              child: Text(
+                'TONYX',
+                style: TextStyle(
+                  fontSize: 40,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 8,
+                ),
+              ),
             ),
           ),
-        ),
-      ),
     );
   }
 }
