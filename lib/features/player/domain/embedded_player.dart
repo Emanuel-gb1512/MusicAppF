@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+export 'embedded_video_player.dart';
 
 enum EmbeddedPlayerStatus { idle, loading, playing, paused, ended, error }
 

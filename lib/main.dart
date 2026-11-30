@@ -1,5 +1,7 @@
+import 'package:music_app/features/player/data/audio_effects.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,7 +20,7 @@ Future<void> main() async {
 
     // Registra el motor de audio: aquí se activa el segundo plano y la notificación.
     final handler = await AudioService.init(
-      builder: () => TonyxAudioHandler(resolver: const ManualUrlResolver()),
+      builder: () => TonyxAudioHandler(player: tonyxEffects.player, resolver: const ManualUrlResolver()),
       config: const AudioServiceConfig(
         androidNotificationChannelId: 'com.tonyx.music_app.channel.audio',
         androidNotificationChannelName: 'Reproducción de TONYX',

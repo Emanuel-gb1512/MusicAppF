@@ -37,16 +37,20 @@ class YoutubeEmbeddedPlayer implements EmbeddedVideoPlayer {
     final c = _controller;
 
     if (c == null) {
-      _controller = YoutubePlayerController.fromVideoId(
-        videoId: videoId,
-        autoPlay: autoPlay,
-        params: const YoutubePlayerParams(),
-      );
-    } else if (autoPlay) {
-      c.loadVideoById(videoId: videoId);
-    } else {
-      c.cueVideoById(videoId: videoId);
-    }
+  _controller = YoutubePlayerController(
+    params: const YoutubePlayerParams(),
+  );
+
+  if (autoPlay) {
+    _controller!.loadVideoById(videoId: videoId);
+  } else {
+    _controller!.cueVideoById(videoId: videoId);
+  }
+  } else if (autoPlay) {
+    c.loadVideoById(videoId: videoId);
+  } else {
+    c.cueVideoById(videoId: videoId);
+  }
 
     _emit(EmbeddedPlayerStatus.loading);
 
@@ -133,3 +137,4 @@ class YoutubeEmbeddedPlayer implements EmbeddedVideoPlayer {
     return YoutubePlayer(controller: c);
   }
 }
+

@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 /// La portada de una canción. Si no hay dirección, o la imagen no carga, muestra

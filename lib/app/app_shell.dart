@@ -1,13 +1,12 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../features/player/application/player_providers.dart';
-import '../features/player/presentation/audio_test_screen.dart';
-import '../features/player/presentation/mini_player.dart';
+import 'package:music_app/features/player/application/player_providers.dart';
+import 'package:music_app/features/player/presentation/audio_test_screen.dart';
+import 'package:music_app/features/player/presentation/mini_player.dart';
+import 'package:music_app/features/player/presentation/youtube_tab.dart';
 
-/// El cascarón de la app: el contenido de cada pestaña, y debajo el mini reproductor y la
-/// navegación. El mini reproductor está AQUÍ, fuera de las pestañas, por eso no desaparece
-/// al cambiar de una a otra. La navegación real (barra inferior y menú lateral) llega en la Fase 8.
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key});
 
@@ -26,51 +25,35 @@ class _AppShellState extends ConsumerState<AppShell> {
       body: IndexedStack(
         index: _index,
         children: [
-          const _HomePlaceholder(),
+          const Center(child: Text('TONYX')),
           AudioTestScreen(handler: handler),
+          YoutubeTab(active: _index == 2),
         ],
       ),
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const MiniPlayer(),
+          MiniPlayer(),
           NavigationBar(
             selectedIndex: _index,
-            onDestinationSelected: (index) => setState(() => _index = index),
+            onDestinationSelected: (i) {
+              setState(() => _index = i);
+            },
             destinations: const [
               NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home),
+                icon: Icon(Icons.home),
                 label: 'Inicio',
               ),
               NavigationDestination(
-                icon: Icon(Icons.science_outlined),
-                selectedIcon: Icon(Icons.science),
+                icon: Icon(Icons.graphic_eq),
                 label: 'Probador',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.ondemand_video),
+                label: 'YouTube',
               ),
             ],
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _HomePlaceholder extends StatelessWidget {
-  const _HomePlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            'TONYX',
-            style: TextStyle(fontSize: 40, fontWeight: FontWeight.w800, letterSpacing: 8),
-          ),
-          SizedBox(height: 12),
-          Text('La pantalla de inicio llega en la Fase 8.'),
         ],
       ),
     );
