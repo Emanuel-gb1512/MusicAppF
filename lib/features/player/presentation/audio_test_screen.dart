@@ -2,17 +2,18 @@ import 'dart:async';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide RepeatMode;
 import 'package:permission_handler/permission_handler.dart';
 
-import '../domain/playback_queue.dart' as playback;
 import '../data/playback_mapping.dart';
 import '../data/tonyx_audio_handler.dart';
 import '../domain/playable_track.dart';
+import '../domain/playback_queue.dart';
+import '../domain/time_format.dart';
 
 /// Pantalla PROVISIONAL para probar el motor de audio en un dispositivo.
-/// Se pegan direcciones de audio, se arma una cola y se comprueban el segundo plano,
-/// la notificación y los botones. La pantalla del reproductor real llega en la 6.3.
+/// Se pegan direcciones de audio y se arma una cola. El reproductor real es el mini
+/// reproductor de abajo y la pantalla grande que se abre desde él.
 class AudioTestScreen extends StatefulWidget {
   const AudioTestScreen({super.key, required this.handler});
 
@@ -37,8 +38,7 @@ class _AudioTestScreenState extends State<AudioTestScreen> {
 
     _errorSubscription = handler.errors.listen((message) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
     });
 
     _askForNotificationPermission();
@@ -76,12 +76,6 @@ class _AudioTestScreenState extends State<AudioTestScreen> {
         externalId: url,
       ),
     );
-  }
-
-  String _format(Duration duration) {
-    final minutes = duration.inMinutes.toString().padLeft(2, '0');
-    final seconds = (duration.inSeconds % 60).toString().padLeft(2, '0');
-    return '$minutes:$seconds';
   }
 
   @override
@@ -157,17 +151,16 @@ class _AudioTestScreenState extends State<AudioTestScreen> {
           builder: (context, positionSnapshot) {
             final position = positionSnapshot.data ?? Duration.zero;
             final max = (duration?.inMilliseconds ?? 0).toDouble();
-            final value = (_dragValue ?? position.inMilliseconds.toDouble())
-                .clamp(0.0, max > 0 ? max : 1.0);
+            final upper = max > 0 ? max : 1.0;
+            final value =
+                (_dragValue ?? position.inMilliseconds.toDouble()).clamp(0.0, upper).toDouble();
 
             return Column(
               children: [
                 Slider(
                   value: value,
-                  max: max > 0 ? max : 1.0,
-                  onChanged: max > 0
-                      ? (v) => setState(() => _dragValue = v)
-                      : null,
+                  max: upper,
+                  onChanged: max > 0 ? (v) => setState(() => _dragValue = v) : null,
                   onChangeEnd: (v) {
                     setState(() => _dragValue = null);
                     handler.seek(Duration(milliseconds: v.round()));
@@ -176,8 +169,8 @@ class _AudioTestScreenState extends State<AudioTestScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(_format(Duration(milliseconds: value.round()))),
-                    Text(duration == null ? '--:--' : _format(duration)),
+                    Text(formatDuration(Duration(milliseconds: value.round()))),
+                    Text(duration == null ? '--:--' : formatDuration(duration)),
                   ],
                 ),
               ],
@@ -195,8 +188,7 @@ class _AudioTestScreenState extends State<AudioTestScreen> {
         final state = snapshot.data;
         final playing = state?.playing ?? false;
         final processing = state?.processingState;
-        final loading =
-            processing == AudioProcessingState.loading ||
+        final loading = processing == AudioProcessingState.loading ||
             processing == AudioProcessingState.buffering;
 
         return Row(
@@ -249,9 +241,9 @@ class _AudioTestScreenState extends State<AudioTestScreen> {
         );
 
         final repeatLabel = switch (repeat) {
-          playback.RepeatMode.off => 'Repetir: apagado',
-          playback.RepeatMode.all => 'Repetir: todas',
-          playback.RepeatMode.one => 'Repetir: una',
+          RepeatMode.off => 'Repetir: apagado',
+          RepeatMode.all => 'Repetir: todas',
+          RepeatMode.one => 'Repetir: una',
         };
 
         return Row(
@@ -261,9 +253,7 @@ class _AudioTestScreenState extends State<AudioTestScreen> {
               label: const Text('Aleatorio'),
               selected: shuffle,
               onSelected: (value) => handler.setShuffleMode(
-                value
-                    ? AudioServiceShuffleMode.all
-                    : AudioServiceShuffleMode.none,
+                value ? AudioServiceShuffleMode.all : AudioServiceShuffleMode.none,
               ),
             ),
             ActionChip(

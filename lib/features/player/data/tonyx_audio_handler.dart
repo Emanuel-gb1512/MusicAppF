@@ -19,9 +19,10 @@ import 'playback_mapping.dart';
 /// (reproductor incrustado) o de apps externas se saltan con un aviso.
 class TonyxAudioHandler extends BaseAudioHandler with SeekHandler {
   TonyxAudioHandler({
-  required this._resolver,
+  required StreamUrlResolver resolver,
   AudioPlayer? player,
-})  : _player = player ?? AudioPlayer() {
+})  : _resolver = resolver,
+      _player = player ?? AudioPlayer() {
     // Cada cambio del reproductor se publica como estado para la notificación y la interfaz.
     _player.playbackEventStream.listen(
       (event) => playbackState.add(_transformEvent(event)),

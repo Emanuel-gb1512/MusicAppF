@@ -1,10 +1,12 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'app/app_shell.dart';
+import 'features/player/application/player_providers.dart';
 import 'features/player/data/manual_url_resolver.dart';
 import 'features/player/data/tonyx_audio_handler.dart';
-import 'features/player/presentation/audio_test_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,7 +26,12 @@ Future<void> main() async {
       ),
     );
 
-    runApp(TonyxApp(home: AudioTestScreen(handler: handler)));
+    runApp(
+      ProviderScope(
+        overrides: [audioHandlerProvider.overrideWithValue(handler)],
+        child: const TonyxApp(home: AppShell()),
+      ),
+    );
   } catch (error, stackTrace) {
     // En plataformas sin soporte de audio todavía (Windows de escritorio), la app abre igualmente.
     debugPrint('No se pudo iniciar el motor de audio: $error\n$stackTrace');
