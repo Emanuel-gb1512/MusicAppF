@@ -49,7 +49,7 @@ class QueueSheet extends ConsumerWidget {
                 : ReorderableListView.builder(
                     buildDefaultDragHandles: false,
                     itemCount: items.length,
-                    onReorder: (oldIndex, newIndex) {
+                    onReorderItem: (oldIndex, newIndex) {
                       // Flutter entrega la posición ANTES de quitar el elemento: se ajusta.
                       final target = newIndex > oldIndex ? newIndex - 1 : newIndex;
                       ref.read(audioHandlerProvider).moveInQueue(oldIndex, target);
